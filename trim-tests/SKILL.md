@@ -1,6 +1,6 @@
 ---
 name: trim-tests
-description: Prune low-signal tests, optionally scoped to a time box.
+description: Prune low-signal tests on the current branch, in a time box, or across the suite.
 disable-model-invocation: true
 ---
 
@@ -10,11 +10,17 @@ Keep tests that protect meaningful public behavior and product risk. Remove fals
 
 ## Steps
 
-1. Determine scope. If the user gave a time box, identify current tests touched by commits in it (`git log --since="<time box>"`) and stop if there are none. With no time box, scope to the entire test suite.
+1. Determine scope, using the first that applies:
+   - The user named a scope, such as a PR, a path or the whole suite: use it.
+   - The user gave a time box: tests touched by commits in it (`git log --since="<time box>"`).
+   - The current branch differs from the default branch, or has uncommitted changes: only the tests that diff adds or changes.
+   - Otherwise: the entire test suite.
+
+   Stop if the scope holds no tests. Read tests outside it only to confirm that a test in scope is redundant.
 2. Read the repo's testing guidelines (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/`) and inspect its test commands, fixtures, and setup. Use the project's existing tools and lifecycle.
 3. Review every test in scope using the criteria below. Name the public behavior or risk, a plausible defect it should catch, and why its setup and assertions would catch it. Decide: keep, rewrite, combine, or delete. Record the reason for each decision; inspect related coverage before calling a test redundant.
 4. Apply the decisions. Preserve meaningful protection when rewriting or combining. If sensitivity to a defect is uncertain, introduce a small reversible fault and check that the test fails for the claimed reason; restore the fault before continuing.
-5. Run the repo's formatter, then its test suite. Report the decisions, validation results, and any unresolved gaps or failures. Account for every test reviewed.
+5. Run the repo's formatter, then the tests in scope. Report the decisions, validation results, and any unresolved gaps or failures. Account for every test reviewed.
 
 ## Review criteria
 
